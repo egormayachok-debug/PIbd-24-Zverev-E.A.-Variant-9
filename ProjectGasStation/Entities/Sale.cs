@@ -11,7 +11,7 @@ namespace ProjectGasStation.Entities
         public decimal TotalPrice { get; set; }
         public DateTime SaleDate { get; set; }
 
-        // Фабричный метод для создания сущности
+        
         public static Sale CreateEntity(int id, int fuelId, int sellerId, decimal liters, decimal totalPrice, DateTime saleDate)
         {
             return new Sale

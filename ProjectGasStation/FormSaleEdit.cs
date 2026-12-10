@@ -17,7 +17,7 @@ namespace ProjectGasStation
             _fuelRepository = fuelRepository;
             _sellerRepository = sellerRepository;
 
-            // Заполняем выпадающие списки данными из репозиториев справочников
+            
             comboBoxFuels.DataSource = _fuelRepository.ReadFuels();
             comboBoxFuels.DisplayMember = "Name";
             comboBoxFuels.ValueMember = "Id";

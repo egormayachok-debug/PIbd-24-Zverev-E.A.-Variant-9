@@ -36,13 +36,14 @@
             операцииToolStripMenuItem = new ToolStripMenuItem();
             продажиТопливаToolStripMenuItem = new ToolStripMenuItem();
             поставкиТопливаToolStripMenuItem = new ToolStripMenuItem();
+            отчетыToolStripMenuItem = new ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             SuspendLayout();
             // 
             // menuStrip1
             // 
             menuStrip1.ImageScalingSize = new Size(24, 24);
-            menuStrip1.Items.AddRange(new ToolStripItem[] { справочникиToolStripMenuItem, операцииToolStripMenuItem });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { справочникиToolStripMenuItem, операцииToolStripMenuItem, отчетыToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Size = new Size(800, 33);
@@ -59,21 +60,21 @@
             // топливоToolStripMenuItem
             // 
             топливоToolStripMenuItem.Name = "топливоToolStripMenuItem";
-            топливоToolStripMenuItem.Size = new Size(270, 34);
+            топливоToolStripMenuItem.Size = new Size(216, 34);
             топливоToolStripMenuItem.Text = "Топливо";
             топливоToolStripMenuItem.Click += топливоToolStripMenuItem_Click;
             // 
             // продавцыToolStripMenuItem
             // 
             продавцыToolStripMenuItem.Name = "продавцыToolStripMenuItem";
-            продавцыToolStripMenuItem.Size = new Size(270, 34);
+            продавцыToolStripMenuItem.Size = new Size(216, 34);
             продавцыToolStripMenuItem.Text = "Продавцы";
             продавцыToolStripMenuItem.Click += продавцыToolStripMenuItem_Click;
             // 
             // поставщикиToolStripMenuItem
             // 
             поставщикиToolStripMenuItem.Name = "поставщикиToolStripMenuItem";
-            поставщикиToolStripMenuItem.Size = new Size(270, 34);
+            поставщикиToolStripMenuItem.Size = new Size(216, 34);
             поставщикиToolStripMenuItem.Text = "Поставщики";
             поставщикиToolStripMenuItem.Click += поставщикиToolStripMenuItem_Click;
             // 
@@ -87,16 +88,22 @@
             // продажиТопливаToolStripMenuItem
             // 
             продажиТопливаToolStripMenuItem.Name = "продажиТопливаToolStripMenuItem";
-            продажиТопливаToolStripMenuItem.Size = new Size(270, 34);
+            продажиТопливаToolStripMenuItem.Size = new Size(262, 34);
             продажиТопливаToolStripMenuItem.Text = "Продажи топлива";
             продажиТопливаToolStripMenuItem.Click += продажиТопливаToolStripMenuItem_Click;
             // 
             // поставкиТопливаToolStripMenuItem
             // 
             поставкиТопливаToolStripMenuItem.Name = "поставкиТопливаToolStripMenuItem";
-            поставкиТопливаToolStripMenuItem.Size = new Size(270, 34);
+            поставкиТопливаToolStripMenuItem.Size = new Size(262, 34);
             поставкиТопливаToolStripMenuItem.Text = "Поставки топлива";
             поставкиТопливаToolStripMenuItem.Click += поставкиТопливаToolStripMenuItem_Click;
+            // 
+            // отчетыToolStripMenuItem
+            // 
+            отчетыToolStripMenuItem.Name = "отчетыToolStripMenuItem";
+            отчетыToolStripMenuItem.Size = new Size(88, 29);
+            отчетыToolStripMenuItem.Text = "Отчеты";
             // 
             // FormGasStation
             // 
@@ -106,7 +113,7 @@
             Controls.Add(menuStrip1);
             MainMenuStrip = menuStrip1;
             Name = "FormGasStation";
-            Text = "Form1";
+            Text = "АЗС";
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
             ResumeLayout(false);
@@ -123,5 +130,6 @@
         private ToolStripMenuItem операцииToolStripMenuItem;
         private ToolStripMenuItem продажиТопливаToolStripMenuItem;
         private ToolStripMenuItem поставкиТопливаToolStripMenuItem;
+        private ToolStripMenuItem отчетыToolStripMenuItem;
     }
 }

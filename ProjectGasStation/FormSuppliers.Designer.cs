@@ -85,7 +85,7 @@
             Controls.Add(buttonAdd);
             Controls.Add(dataGridViewSuppliers);
             Name = "FormSuppliers";
-            Text = "FormSuppliers";
+            Text = "Поставщики";
             ((System.ComponentModel.ISupportInitialize)dataGridViewSuppliers).EndInit();
             ResumeLayout(false);
         }

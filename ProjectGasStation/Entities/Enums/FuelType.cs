@@ -8,3 +8,4 @@ public enum FuelType
     Gas = 8,
     Oil = 16
 }
+

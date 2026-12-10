@@ -121,7 +121,7 @@
             Controls.Add(textBoxFirstName);
             Controls.Add(label1);
             Name = "FormSellerEdit";
-            Text = "FormSellerEdit";
+            Text = "Редактирование цены";
             ResumeLayout(false);
             PerformLayout();
         }

@@ -85,7 +85,7 @@
             Controls.Add(buttonAdd);
             Controls.Add(dataGridViewSellers);
             Name = "FormSellers";
-            Text = "FormSeller";
+            Text = "Продавец";
             ((System.ComponentModel.ISupportInitialize)dataGridViewSellers).EndInit();
             ResumeLayout(false);
         }

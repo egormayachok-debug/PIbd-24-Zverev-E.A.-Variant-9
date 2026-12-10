@@ -73,7 +73,7 @@
             Controls.Add(buttonAdd);
             Controls.Add(dataGridViewSales);
             Name = "FormSales";
-            Text = "FormSales";
+            Text = "Продажи";
             ((System.ComponentModel.ISupportInitialize)dataGridViewSales).EndInit();
             ResumeLayout(false);
         }

@@ -141,7 +141,7 @@
             Controls.Add(textBoxName);
             Controls.Add(label1);
             Name = "FormFuelEdit";
-            Text = "FormFuelEdit";
+            Text = "Редактирование топлива";
             ResumeLayout(false);
             PerformLayout();
         }

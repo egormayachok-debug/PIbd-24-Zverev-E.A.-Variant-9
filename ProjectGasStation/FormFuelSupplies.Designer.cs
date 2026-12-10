@@ -73,7 +73,7 @@
             Controls.Add(buttonAdd);
             Controls.Add(dataGridViewSupplies);
             Name = "FormFuelSupplies";
-            Text = "FormFuelSupplies";
+            Text = "Поставки топлива";
             ((System.ComponentModel.ISupportInitialize)dataGridViewSupplies).EndInit();
             ResumeLayout(false);
         }

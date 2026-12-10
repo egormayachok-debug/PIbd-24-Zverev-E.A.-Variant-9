@@ -100,7 +100,7 @@
             Controls.Add(comboBoxSuppliers);
             Controls.Add(comboBoxFuels);
             Name = "FormFuelSupplyEdit";
-            Text = "FormFuelSupplyEdit";
+            Text = "Редактирование поставки топлива";
             ResumeLayout(false);
             PerformLayout();
         }

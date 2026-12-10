@@ -100,7 +100,7 @@
             Controls.Add(textBoxName);
             Controls.Add(label1);
             Name = "FormSupplierEdit";
-            Text = "FormSupplierEdit";
+            Text = "Редактирование поставщика";
             ResumeLayout(false);
             PerformLayout();
         }

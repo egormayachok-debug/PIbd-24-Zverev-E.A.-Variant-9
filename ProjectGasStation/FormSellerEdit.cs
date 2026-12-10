@@ -6,7 +6,7 @@ namespace ProjectGasStation
 {
     public partial class FormSellerEdit : Form
     {
-        // Делаем свойство допускающим значение null (добавили знак ?)
+        
         public Seller? Seller { get; private set; }
 
         public FormSellerEdit()

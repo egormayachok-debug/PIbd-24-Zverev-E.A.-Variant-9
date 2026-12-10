@@ -21,30 +21,30 @@ namespace ProjectGasStation
 
         private void LoadData()
         {
-            // Обновляем источник данных для DataGridView
+            
             dataGridViewFuels.DataSource = null;
             dataGridViewFuels.DataSource = _fuelRepository.ReadFuels();
         }
 
         private void buttonAdd_Click(object sender, EventArgs e)
         {
-            // Открываем форму редактирования для создания новой записи
+            
             var editForm = new FormFuelEdit();
             if (editForm.ShowDialog(this) == DialogResult.OK)
             {
-                // Получаем созданный объект из формы редактирования и сохраняем через репозиторий
+                
                 var newFuel = editForm.Fuel;
                 if (newFuel != null)
                 {
                     _fuelRepository.CreateFuel(newFuel);
-                    LoadData(); // Перезагружаем таблицу
+                    LoadData(); 
                 }
             }
         }
 
         private void buttonEdit_Click(object sender, EventArgs e)
         {
-            // Проверяем, выбрана ли строка в таблице
+            
             if (dataGridViewFuels.SelectedRows.Count > 0)
             {
                 var selectedFuel = dataGridViewFuels.SelectedRows[0].DataBoundItem as Fuel;

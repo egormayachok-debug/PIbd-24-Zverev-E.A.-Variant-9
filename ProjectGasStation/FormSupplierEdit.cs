@@ -30,7 +30,7 @@ namespace ProjectGasStation
 
             int id = Supplier?.Id ?? new Random().Next(1, 1000);
 
-            // Создаем или обновляем сущность через фабричный метод
+            
             Supplier = Supplier.CreateEntity(id, textBoxName.Text.Trim(), textBoxAddress.Text.Trim());
 
             DialogResult = DialogResult.OK;

@@ -85,7 +85,7 @@
             Controls.Add(buttonAdd);
             Controls.Add(dataGridViewFuels);
             Name = "FormFuels";
-            Text = "FormFuels";
+            Text = "Топливо";
             ((System.ComponentModel.ISupportInitialize)dataGridViewFuels).EndInit();
             ResumeLayout(false);
         }

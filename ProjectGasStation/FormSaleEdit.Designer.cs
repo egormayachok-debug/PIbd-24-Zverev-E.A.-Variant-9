@@ -100,7 +100,7 @@
             Controls.Add(comboBoxFuels);
             Controls.Add(comboBoxSellers);
             Name = "FormSaleEdit";
-            Text = "FormSaleEdit";
+            Text = "Редактирование цены";
             ResumeLayout(false);
             PerformLayout();
         }

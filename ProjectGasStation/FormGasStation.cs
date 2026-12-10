@@ -13,7 +13,7 @@ namespace ProjectGasStation
         private readonly IFuelSupplyRepository _fuelSupplyRepository;
         private readonly ISaleRepository _saleRepository;
 
-        // Конструктор, в который Unity автоматически внедрит зависимости
+        
         public FormGasStation(
             IFuelRepository fuelRepository,
             ISellerRepository sellerRepository,
@@ -34,21 +34,21 @@ namespace ProjectGasStation
 
         private void FormGasStation_Load(object sender, EventArgs e)
         {
-            // Здесь в будущем мы настроим открытие дочерних форм или списков
+            
         }
 
         private void топливоToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            // Передаем репозиторий в конструктор формы списка топлива
+            
             var form = new FormFuels(_fuelRepository);
             form.ShowDialog(this);
         }
 
         private void продавцыToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            // Создаем форму, передавая ей внедренный через Unity репозиторий продавцов
+            
             var form = new FormSellers(_sellerRepository);
-            form.ShowDialog(this); // Открываем как модальное окно поверх главного
+            form.ShowDialog(this); 
         }
 
         private void продажиТопливаToolStripMenuItem_Click(object sender, EventArgs e)

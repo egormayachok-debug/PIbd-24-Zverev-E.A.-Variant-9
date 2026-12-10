@@ -4,9 +4,7 @@ using Unity.Lifetime;
 
 internal static class Program
 {
-    /// <summary>
-    /// Главная точка входа для приложения.
-    /// </summary>
+    
     [STAThread]
     static void Main()
     {
@@ -21,7 +19,7 @@ internal static class Program
     {
         var container = new UnityContainer();
 
-        // Регистрируем зависимости (интерфейс -> класс-реализация) с Transient-временем жизни
+        
         container.RegisterType<IFuelRepository, FuelRepository>(new TransientLifetimeManager());
         container.RegisterType<ISellerRepository, SellerRepository>(new TransientLifetimeManager());
         container.RegisterType<ISupplierRepository, SupplierRepository>(new TransientLifetimeManager());
