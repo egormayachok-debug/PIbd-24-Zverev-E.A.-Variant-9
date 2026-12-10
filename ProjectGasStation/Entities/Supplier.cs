@@ -1,8 +1,22 @@
-﻿public class Supplier
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+[Table("Suppliers")]
+public class Supplier
 {
-    public int Id { get; private set; }
-    public string Name { get; private set; } = string.Empty;
-    public string Address { get; private set; } = string.Empty;
+    protected Supplier() { }
+
+    [Key]
+    public int Id { get; protected set; }
+
+    [Required]
+    [MaxLength(200)]
+    public string Name { get; protected set; } = string.Empty;
+
+    [MaxLength(300)]
+    public string Address { get; protected set; } = string.Empty;
+
+    public virtual ICollection<FuelSupply> FuelSupplies { get; protected set; } = new List<FuelSupply>();
 
     public static Supplier CreateEntity(int id, string name, string address)
     {

@@ -1,10 +1,65 @@
-﻿
-internal class FuelSaleRepository : IFuelSaleRepository
-{
-    public void CreateFuelSale(FuelSale fuelSale) { }
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using ProjectGasStation.Data;
+using ProjectGasStation.Entities;
 
-    public IEnumerable<FuelSale> ReadFuelSales(DateTime? dateFrom = null, DateTime? dateTo = null, int? fuelId = null, int? sellerId = null)
+namespace ProjectGasStation.Repositories.Implementations
+{
+    internal class FuelSaleRepository : IFuelSaleRepository
     {
-        return [];
+        private readonly DataContext _context;
+        private readonly ILogger<FuelSaleRepository> _logger;
+
+        public FuelSaleRepository(DataContext context, ILogger<FuelSaleRepository> logger)
+        {
+            _context = context ?? throw new ArgumentNullException(nameof(context));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        }
+
+        public IEnumerable<FuelSale> ReadFuelSales(
+            DateTime? dateFrom = null,
+            DateTime? dateTo = null,
+            int? fuelId = null,
+            int? sellerId = null)
+        {
+            _logger.LogInformation("Чтение продаж топлива");
+            try
+            {
+                var query = _context.FuelSales.AsNoTracking().AsQueryable();
+
+                if (dateFrom.HasValue)
+                    query = query.Where(x => x.SaleDate >= dateFrom.Value);
+                if (dateTo.HasValue)
+                    query = query.Where(x => x.SaleDate <= dateTo.Value);
+                if (fuelId.HasValue)
+                    query = query.Where(x => x.FuelId == fuelId.Value);
+                if (sellerId.HasValue)
+                    query = query.Where(x => x.SellerId == sellerId.Value);
+
+                return query.ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при чтении продаж топлива");
+                throw;
+            }
+        }
+
+        public void CreateFuelSale(FuelSale fuelSale)
+        {
+            _logger.LogInformation(
+                "Создание продажи топлива: FuelId={FuelId}, SellerId={SellerId}, Count={Count}, TotalSum={TotalSum}",
+                fuelSale.FuelId, fuelSale.SellerId, fuelSale.Count, fuelSale.TotalSum);
+            try
+            {
+                _context.FuelSales.Add(fuelSale);
+                _context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при создании продажи топлива");
+                throw;
+            }
+        }
     }
 }

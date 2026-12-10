@@ -1,9 +1,26 @@
-﻿public class Seller
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+[Table("Sellers")]
+public class Seller
 {
-    public int Id { get; private set; }
-    public string FirstName { get; private set; } = string.Empty;
-    public string LastName { get; private set; } = string.Empty;
-    public SellerPost SellerPost { get; private set; }
+    protected Seller() { }
+
+    [Key]
+    public int Id { get; protected set; }
+
+    [Required]
+    [MaxLength(100)]
+    public string FirstName { get; protected set; } = string.Empty;
+
+    [Required]
+    [MaxLength(100)]
+    public string LastName { get; protected set; } = string.Empty;
+
+    [Required]
+    public SellerPost SellerPost { get; protected set; }
+
+    public virtual ICollection<FuelSale> FuelSales { get; protected set; } = new List<FuelSale>();
 
     public static Seller CreateEntity(int id, string firstName, string lastName, SellerPost sellerPost)
     {

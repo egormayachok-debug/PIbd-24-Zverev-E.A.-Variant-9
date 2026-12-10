@@ -1,11 +1,28 @@
-﻿public class FuelSale
+﻿using ProjectGasStation.Entities;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+[Table("FuelSales")]
+public class FuelSale
 {
-    public int Id { get; private set; }
-    public int FuelId { get; private set; }
-    public int SellerId { get; private set; }
-    public DateTime SaleDate { get; private set; }
-    public int Count { get; private set; }
-    public decimal TotalSum { get; private set; }
+    protected FuelSale() { }
+
+    [Key]
+    public int Id { get; protected set; }
+
+    public int FuelId { get; protected set; }
+    public int SellerId { get; protected set; }
+    public DateTime SaleDate { get; protected set; }
+    public int Count { get; protected set; }
+
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal TotalSum { get; protected set; }
+
+    [ForeignKey(nameof(FuelId))]
+    public virtual Fuel? Fuel { get; protected set; }
+
+    [ForeignKey(nameof(SellerId))]
+    public virtual Seller? Seller { get; protected set; }
 
     public static FuelSale CreateOperation(int id, int fuelId, int sellerId, int count, decimal totalSum)
     {
