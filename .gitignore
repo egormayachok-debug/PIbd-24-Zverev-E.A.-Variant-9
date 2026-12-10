@@ -424,3 +424,6 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+/GasStationERD.vpp.bak
+/GasStationERD.vpp.bak_000f
+/GasStationERD.vpp.bak_001d
