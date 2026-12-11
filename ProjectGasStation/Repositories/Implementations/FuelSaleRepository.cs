@@ -50,14 +50,19 @@ namespace ProjectGasStation.Repositories.Implementations
             _logger.LogInformation(
                 "Создание продажи топлива: FuelId={FuelId}, SellerId={SellerId}, Count={Count}, TotalSum={TotalSum}",
                 fuelSale.FuelId, fuelSale.SellerId, fuelSale.Count, fuelSale.TotalSum);
+
+            using var transaction = _context.Database.BeginTransaction();
             try
             {
                 _context.FuelSales.Add(fuelSale);
                 _context.SaveChanges();
+                transaction.Commit();
+                _logger.LogInformation("Продажа топлива успешно сохранена, Id={Id}", fuelSale.Id);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Ошибка при создании продажи топлива");
+                transaction.Rollback();
+                _logger.LogError(ex, "Ошибка при создании продажи топлива, транзакция откачена");
                 throw;
             }
         }

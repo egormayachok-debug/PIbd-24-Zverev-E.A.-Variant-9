@@ -6,14 +6,14 @@ namespace ProjectGasStation
 {
     public partial class FormSales : Form
     {
-        private readonly ISaleRepository _saleRepository;
+        private readonly IFuelSaleRepository _fuelSaleRepository;
         private readonly IFuelRepository _fuelRepository;
         private readonly ISellerRepository _sellerRepository;
 
-        public FormSales(ISaleRepository saleRepository, IFuelRepository fuelRepository, ISellerRepository sellerRepository)
+        public FormSales(IFuelSaleRepository fuelSaleRepository, IFuelRepository fuelRepository, ISellerRepository sellerRepository)
         {
             InitializeComponent();
-            _saleRepository = saleRepository;
+            _fuelSaleRepository = fuelSaleRepository;
             _fuelRepository = fuelRepository;
             _sellerRepository = sellerRepository;
         }
@@ -26,7 +26,7 @@ namespace ProjectGasStation
         private void LoadData()
         {
             dataGridViewSales.DataSource = null;
-            dataGridViewSales.DataSource = _saleRepository.ReadSales();
+            dataGridViewSales.DataSource = _fuelSaleRepository.ReadFuelSales();
         }
 
         private void buttonAdd_Click(object sender, EventArgs e)
@@ -34,10 +34,10 @@ namespace ProjectGasStation
             var editForm = new FormSaleEdit(_fuelRepository, _sellerRepository);
             if (editForm.ShowDialog(this) == DialogResult.OK)
             {
-                var newSale = editForm.Sale;
+                var newSale = editForm.FuelSale;
                 if (newSale != null)
                 {
-                    _saleRepository.CreateSale(newSale);
+                    _fuelSaleRepository.CreateFuelSale(newSale);
                     LoadData();
                 }
             }
@@ -45,19 +45,11 @@ namespace ProjectGasStation
 
         private void buttonDelete_Click(object sender, EventArgs e)
         {
-            if (dataGridViewSales.SelectedRows.Count > 0)
-            {
-                var selectedSale = dataGridViewSales.SelectedRows[0].DataBoundItem as Sale;
-                if (selectedSale != null)
-                {
-                    _saleRepository.DeleteSale(selectedSale.Id);
-                    LoadData();
-                }
-            }
-            else
-            {
-                MessageBox.Show("Выберите запись о продаже для удаления!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
+            MessageBox.Show(
+                "Удаление записей о продаже топлива пока не реализовано.",
+                "Информация",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
     }
 }

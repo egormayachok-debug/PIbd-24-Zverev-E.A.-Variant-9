@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using ProjectGasStation.Entities;
 
 [Table("Suppliers")]
 public class Supplier

@@ -27,28 +27,31 @@ namespace ProjectGasStation.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // Один-ко-многим: FuelSupply -> Supplier
+            
             modelBuilder.Entity<FuelSupply>()
                 .HasOne(fs => fs.Supplier)
                 .WithMany(s => s.FuelSupplies)
                 .HasForeignKey(fs => fs.SupplierId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Один-ко-многим: FuelSale -> Fuel
+            
             modelBuilder.Entity<FuelSale>()
                 .HasOne(fs => fs.Fuel)
                 .WithMany(f => f.FuelSales)
                 .HasForeignKey(fs => fs.FuelId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Один-ко-многим: FuelSale -> Seller
+            
             modelBuilder.Entity<FuelSale>()
                 .HasOne(fs => fs.Seller)
                 .WithMany(s => s.FuelSales)
                 .HasForeignKey(fs => fs.SellerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Многие-ко-многим через промежуточную таблицу FuelSupplyItem
+
+
+
+            
             modelBuilder.Entity<FuelSupplyItem>()
                 .HasOne(i => i.FuelSupply)
                 .WithMany(fs => fs.FuelSupplyItems)

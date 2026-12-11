@@ -31,7 +31,7 @@ public class FuelSale
             Id = id,
             FuelId = fuelId,
             SellerId = sellerId,
-            SaleDate = DateTime.Now,
+            SaleDate = DateTime.UtcNow,
             Count = count,
             TotalSum = totalSum
         };
