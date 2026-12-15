@@ -1,6 +1,7 @@
 ﻿using System;
+using System.Linq;
 using System.Windows.Forms;
-
+using ProjectGasStation.Entities;
 
 namespace ProjectGasStation
 {
@@ -12,6 +13,7 @@ namespace ProjectGasStation
         {
             InitializeComponent();
             _sellerRepository = sellerRepository;
+            LoadData();
         }
 
         private void FormSellers_Load(object sender, EventArgs e)
@@ -21,21 +23,64 @@ namespace ProjectGasStation
 
         private void LoadData()
         {
-            dataGridViewSellers.DataSource = null;
-            dataGridViewSellers.DataSource = _sellerRepository.ReadSellers();
+            try
+            {
+                int? selectedId = null;
+                if (dataGridViewSellers.CurrentRow?.DataBoundItem is Seller currentSeller)
+                {
+                    selectedId = currentSeller.Id;
+                }
+
+                dataGridViewSellers.DataSource = null;
+                dataGridViewSellers.DataSource = _sellerRepository.ReadSellers();
+
+                if (selectedId.HasValue)
+                {
+                    foreach (DataGridViewRow row in dataGridViewSellers.Rows)
+                    {
+                        if (row.DataBoundItem is Seller seller && seller.Id == selectedId.Value)
+                        {
+                            row.Selected = true;
+                            dataGridViewSellers.CurrentCell = row.Cells
+                                .Cast<DataGridViewCell>()
+                                .FirstOrDefault(c => c.Visible);
+                            break;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Ошибка при загрузке списка продавцов.\n\nПодробности: {ex.Message}",
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
 
         private void buttonAdd_Click(object sender, EventArgs e)
         {
-            var editForm = new FormSellerEdit();
-            if (editForm.ShowDialog(this) == DialogResult.OK)
+            try
             {
-                var newSeller = editForm.Seller;
-                if (newSeller != null)
+                using var editForm = new FormSellerEdit();
+                if (editForm.ShowDialog(this) == DialogResult.OK)
                 {
-                    _sellerRepository.CreateSeller(newSeller);
-                    LoadData();
+                    var newSeller = editForm.Seller;
+                    if (newSeller != null)
+                    {
+                        _sellerRepository.CreateSeller(newSeller);
+                        LoadData();
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Не удалось добавить продавца.\n\nПодробности: {ex.Message}",
+                    "Ошибка добавления",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
@@ -46,11 +91,22 @@ namespace ProjectGasStation
                 var selectedSeller = dataGridViewSellers.SelectedRows[0].DataBoundItem as Seller;
                 if (selectedSeller != null)
                 {
-                    var editForm = new FormSellerEdit(selectedSeller);
-                    if (editForm.ShowDialog(this) == DialogResult.OK)
+                    try
                     {
-                        _sellerRepository.UpdateSeller(editForm.Seller);
-                        LoadData();
+                        using var editForm = new FormSellerEdit(selectedSeller);
+                        if (editForm.ShowDialog(this) == DialogResult.OK && editForm.Seller != null)
+                        {
+                            _sellerRepository.UpdateSeller(editForm.Seller);
+                            LoadData();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(
+                            $"Не удалось обновить данные продавца.\n\nПодробности: {ex.Message}",
+                            "Ошибка редактирования",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error);
                     }
                 }
             }
@@ -67,11 +123,27 @@ namespace ProjectGasStation
                 var selectedSeller = dataGridViewSellers.SelectedRows[0].DataBoundItem as Seller;
                 if (selectedSeller != null)
                 {
-                    var result = MessageBox.Show($"Удалить продавца {selectedSeller.FirstName} {selectedSeller.LastName}?", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    var result = MessageBox.Show(
+                        $"Удалить продавца {selectedSeller.FirstName} {selectedSeller.LastName}?",
+                        "Подтверждение",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+
                     if (result == DialogResult.Yes)
                     {
-                        _sellerRepository.DeleteSeller(selectedSeller.Id);
-                        LoadData();
+                        try
+                        {
+                            _sellerRepository.DeleteSeller(selectedSeller.Id);
+                            LoadData();
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show(
+                                $"Не удалось удалить продавца. Возможно, за ним уже числятся продажи.",
+                                "Ошибка удаления",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Error);
+                        }
                     }
                 }
             }

@@ -54,6 +54,7 @@ namespace ProjectGasStation.Repositories.Implementations
             }
             catch (Exception ex)
             {
+                _context.Entry(supplier).State = EntityState.Detached;
                 _logger.LogError(ex, "Ошибка при добавлении поставщика");
                 throw;
             }
@@ -62,14 +63,20 @@ namespace ProjectGasStation.Repositories.Implementations
         public void UpdateSupplier(Supplier supplier)
         {
             _logger.LogInformation("Обновление поставщика с Id={Id}", supplier.Id);
+            Supplier? existing = null;
             try
             {
-                var existing = _context.Suppliers.First(s => s.Id == supplier.Id);
+                existing = _context.Suppliers.First(s => s.Id == supplier.Id);
                 _context.Entry(existing).CurrentValues.SetValues(supplier);
                 _context.SaveChanges();
             }
             catch (Exception ex)
             {
+                if (existing != null)
+                {
+                    _context.Entry(existing).State = EntityState.Unchanged;
+                }
+
                 _logger.LogError(ex, "Ошибка при обновлении поставщика с Id={Id}", supplier.Id);
                 throw;
             }
@@ -78,9 +85,10 @@ namespace ProjectGasStation.Repositories.Implementations
         public void DeleteSupplier(int id)
         {
             _logger.LogInformation("Удаление поставщика с Id={Id}", id);
+            Supplier? existing = null;
             try
             {
-                var existing = _context.Suppliers.Find(id);
+                existing = _context.Suppliers.Find(id);
                 if (existing != null)
                 {
                     _context.Suppliers.Remove(existing);
@@ -89,6 +97,11 @@ namespace ProjectGasStation.Repositories.Implementations
             }
             catch (Exception ex)
             {
+                if (existing != null)
+                {
+                    _context.Entry(existing).State = EntityState.Unchanged;
+                }
+
                 _logger.LogError(ex, "Ошибка при удалении поставщика с Id={Id}", id);
                 throw;
             }

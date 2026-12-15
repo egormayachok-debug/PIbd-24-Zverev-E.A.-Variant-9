@@ -44,6 +44,7 @@ namespace ProjectGasStation.Repositories.Implementations
                 throw;
             }
         }
+          
 
         public void CreateFuelSupply(FuelSupply fuelSupply)
         {
@@ -66,7 +67,7 @@ namespace ProjectGasStation.Repositories.Implementations
                 }
 
                 _context.SaveChanges();
-                transaction.Commit();
+                transaction.Commit(); 
                 _logger.LogInformation("Поставка топлива успешно сохранена, Id={Id}", supply.Id);
             }
             catch (Exception ex)

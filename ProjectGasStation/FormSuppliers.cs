@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Windows.Forms;
 using ProjectGasStation.Entities;
 
@@ -12,6 +13,7 @@ namespace ProjectGasStation
         {
             InitializeComponent();
             _supplierRepository = supplierRepository;
+            LoadData();
         }
 
         private void FormSuppliers_Load(object sender, EventArgs e)
@@ -21,21 +23,64 @@ namespace ProjectGasStation
 
         private void LoadData()
         {
-            dataGridViewSuppliers.DataSource = null;
-            dataGridViewSuppliers.DataSource = _supplierRepository.ReadSuppliers();
+            try
+            {
+                int? selectedId = null;
+                if (dataGridViewSuppliers.CurrentRow?.DataBoundItem is Supplier currentSupplier)
+                {
+                    selectedId = currentSupplier.Id;
+                }
+
+                dataGridViewSuppliers.DataSource = null;
+                dataGridViewSuppliers.DataSource = _supplierRepository.ReadSuppliers();
+
+                if (selectedId.HasValue)
+                {
+                    foreach (DataGridViewRow row in dataGridViewSuppliers.Rows)
+                    {
+                        if (row.DataBoundItem is Supplier supplier && supplier.Id == selectedId.Value)
+                        {
+                            row.Selected = true;
+                            dataGridViewSuppliers.CurrentCell = row.Cells
+                                .Cast<DataGridViewCell>()
+                                .FirstOrDefault(c => c.Visible);
+                            break;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Ошибка при загрузке списка поставщиков.\n\nПодробности: {ex.Message}",
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
 
         private void buttonAdd_Click(object sender, EventArgs e)
         {
-            var editForm = new FormSupplierEdit();
-            if (editForm.ShowDialog(this) == DialogResult.OK)
+            try
             {
-                var newSupplier = editForm.Supplier;
-                if (newSupplier != null)
+                using var editForm = new FormSupplierEdit();
+                if (editForm.ShowDialog(this) == DialogResult.OK)
                 {
-                    _supplierRepository.CreateSupplier(newSupplier);
-                    LoadData();
+                    var newSupplier = editForm.Supplier;
+                    if (newSupplier != null)
+                    {
+                        _supplierRepository.CreateSupplier(newSupplier);
+                        LoadData();
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Не удалось добавить поставщика.\n\nПодробности: {ex.Message}",
+                    "Ошибка добавления",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
@@ -46,11 +91,22 @@ namespace ProjectGasStation
                 var selected = dataGridViewSuppliers.SelectedRows[0].DataBoundItem as Supplier;
                 if (selected != null)
                 {
-                    var editForm = new FormSupplierEdit(selected);
-                    if (editForm.ShowDialog(this) == DialogResult.OK)
+                    try
                     {
-                        _supplierRepository.UpdateSupplier(editForm.Supplier);
-                        LoadData();
+                        using var editForm = new FormSupplierEdit(selected);
+                        if (editForm.ShowDialog(this) == DialogResult.OK && editForm.Supplier != null)
+                        {
+                            _supplierRepository.UpdateSupplier(editForm.Supplier);
+                            LoadData();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(
+                            $"Не удалось обновить данные поставщика.",
+                            "Ошибка редактирования",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error);
                     }
                 }
             }
@@ -67,8 +123,28 @@ namespace ProjectGasStation
                 var selected = dataGridViewSuppliers.SelectedRows[0].DataBoundItem as Supplier;
                 if (selected != null)
                 {
-                    _supplierRepository.DeleteSupplier(selected.Id);
-                    LoadData();
+                    var result = MessageBox.Show(
+                        $"Удалить поставщика '{selected.Name}'?",
+                        "Подтверждение",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+
+                    if (result == DialogResult.Yes)
+                    {
+                        try
+                        {
+                            _supplierRepository.DeleteSupplier(selected.Id);
+                            LoadData();
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show(
+                                $"Не удалось удалить поставщика. Возможно, за ним уже числятся поставки.",
+                                "Ошибка удаления",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Error);
+                        }
+                    }
                 }
             }
             else

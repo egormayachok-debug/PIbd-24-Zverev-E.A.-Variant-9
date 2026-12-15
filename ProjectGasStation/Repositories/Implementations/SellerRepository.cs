@@ -54,6 +54,7 @@ namespace ProjectGasStation.Repositories.Implementations
             }
             catch (Exception ex)
             {
+                _context.Entry(seller).State = EntityState.Detached;
                 _logger.LogError(ex, "Ошибка при добавлении продавца");
                 throw;
             }
@@ -62,14 +63,20 @@ namespace ProjectGasStation.Repositories.Implementations
         public void UpdateSeller(Seller seller)
         {
             _logger.LogInformation("Обновление продавца с Id={Id}", seller.Id);
+            Seller? existing = null;
             try
             {
-                var existing = _context.Sellers.First(s => s.Id == seller.Id);
+                existing = _context.Sellers.First(s => s.Id == seller.Id);
                 _context.Entry(existing).CurrentValues.SetValues(seller);
                 _context.SaveChanges();
             }
             catch (Exception ex)
             {
+                if (existing != null)
+                {
+                    _context.Entry(existing).State = EntityState.Unchanged;
+                }
+
                 _logger.LogError(ex, "Ошибка при обновлении продавца с Id={Id}", seller.Id);
                 throw;
             }
@@ -78,9 +85,10 @@ namespace ProjectGasStation.Repositories.Implementations
         public void DeleteSeller(int id)
         {
             _logger.LogInformation("Удаление продавца с Id={Id}", id);
+            Seller? existing = null;
             try
             {
-                var existing = _context.Sellers.Find(id);
+                existing = _context.Sellers.Find(id);
                 if (existing != null)
                 {
                     _context.Sellers.Remove(existing);
@@ -89,6 +97,11 @@ namespace ProjectGasStation.Repositories.Implementations
             }
             catch (Exception ex)
             {
+                if (existing != null)
+                {
+                    _context.Entry(existing).State = EntityState.Unchanged;
+                }
+
                 _logger.LogError(ex, "Ошибка при удалении продавца с Id={Id}", id);
                 throw;
             }

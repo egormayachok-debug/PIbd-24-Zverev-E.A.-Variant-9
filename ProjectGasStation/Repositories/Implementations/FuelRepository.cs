@@ -78,9 +78,10 @@ namespace ProjectGasStation.Repositories.Implementations
         public void DeleteFuel(int id)
         {
             _logger.LogInformation("Удаление топлива с Id={Id}", id);
+            Fuel? existing = null;
             try
             {
-                var existing = _context.Fuels.Find(id);
+                existing = _context.Fuels.Find(id);
                 if (existing != null)
                 {
                     _context.Fuels.Remove(existing);
@@ -89,6 +90,11 @@ namespace ProjectGasStation.Repositories.Implementations
             }
             catch (Exception ex)
             {
+                if (existing != null)
+                {
+                    _context.Entry(existing).State = EntityState.Unchanged;
+                }
+
                 _logger.LogError(ex, "Ошибка при удалении топлива с Id={Id}", id);
                 throw;
             }

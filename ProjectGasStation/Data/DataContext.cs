@@ -51,7 +51,6 @@ namespace ProjectGasStation.Data
 
 
 
-            
             modelBuilder.Entity<FuelSupplyItem>()
                 .HasOne(i => i.FuelSupply)
                 .WithMany(fs => fs.FuelSupplyItems)
