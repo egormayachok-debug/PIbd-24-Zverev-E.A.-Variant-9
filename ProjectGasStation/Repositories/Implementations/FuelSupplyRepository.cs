@@ -21,12 +21,16 @@ namespace ProjectGasStation.Repositories.Implementations
             DateTime? dateTo = null,
             int? supplierId = null)
         {
-            _logger.LogInformation("Чтение поставок топлива");
+            _logger.LogInformation(
+                "Чтение поставок топлива. Параметры: dateFrom={DateFrom}, dateTo={DateTo}, supplierId={SupplierId}",
+                dateFrom, dateTo, supplierId);
             try
             {
                 var query = _context.FuelSupplies
-                    .Include(x => x.FuelSupplyItems)
                     .AsNoTracking()
+                    .Include(x => x.Supplier)
+                    .Include(x => x.FuelSupplyItems)
+                        .ThenInclude(i => i.Fuel)
                     .AsQueryable();
 
                 if (dateFrom.HasValue)
@@ -48,13 +52,18 @@ namespace ProjectGasStation.Repositories.Implementations
         public void CreateFuelSupply(FuelSupply fuelSupply)
         {
             _logger.LogInformation(
-                "Создание поставки топлива от SupplierId={SupplierId}, позиций={ItemsCount}",
-                fuelSupply.SupplierId, fuelSupply.FuelSupplyItems.Count());
+                "Создание поставки топлива от SupplierId={SupplierId}, позиций={ItemsCount}, дата={DateReceipt}",
+                fuelSupply.SupplierId, fuelSupply.FuelSupplyItems.Count(), fuelSupply.DateReceipt);
 
             using var transaction = _context.Database.BeginTransaction();
             try
             {
-                var supply = FuelSupply.CreateOperation(0, fuelSupply.SupplierId, Array.Empty<FuelSupplyItem>());
+                var supply = FuelSupply.CreateOperation(
+                    0,
+                    fuelSupply.SupplierId,
+                    Array.Empty<FuelSupplyItem>(),
+                    fuelSupply.DateReceipt);
+
                 _context.FuelSupplies.Add(supply);
                 _context.SaveChanges();
 

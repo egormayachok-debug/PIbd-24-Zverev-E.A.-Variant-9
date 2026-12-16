@@ -2,26 +2,21 @@
 using System.Windows.Forms;
 using ProjectGasStation.Entities;
 
-
 namespace ProjectGasStation
 {
     public partial class FormFuelEdit : Form
     {
-        public Fuel Fuel { get; private set; }
+        public Fuel? Fuel { get; private set; }
 
-        
         public FormFuelEdit()
         {
             InitializeComponent();
-            
             comboBoxFuelType.DataSource = Enum.GetValues(typeof(FuelType));
         }
 
-        
         public FormFuelEdit(Fuel fuel) : this()
         {
             Fuel = fuel;
-            
             textBoxName.Text = fuel.Name;
             textBoxPrice.Text = fuel.Price.ToString();
             textBoxDescription.Text = fuel.Description;
@@ -30,7 +25,6 @@ namespace ProjectGasStation
 
         private void buttonSave_Click(object sender, EventArgs e)
         {
-            
             if (string.IsNullOrWhiteSpace(textBoxName.Text) || !decimal.TryParse(textBoxPrice.Text, out decimal price))
             {
                 MessageBox.Show("Пожалуйста, проверьте правильность заполнения полей.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -38,9 +32,8 @@ namespace ProjectGasStation
             }
 
             FuelType fuelType = (FuelType)comboBoxFuelType.SelectedItem;
-            int id = Fuel?.Id ?? new Random().Next(1, 1000); 
+            int id = Fuel?.Id ?? 0;
 
-            
             Fuel = Fuel.CreateEntity(id, fuelType, textBoxName.Text.Trim(), price, textBoxDescription.Text.Trim());
 
             DialogResult = DialogResult.OK;

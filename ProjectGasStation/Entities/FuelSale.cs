@@ -26,12 +26,19 @@ public class FuelSale
 
     public static FuelSale CreateOperation(int id, int fuelId, int sellerId, int count, decimal totalSum)
     {
+        return CreateOperation(id, fuelId, sellerId, count, totalSum, DateTime.UtcNow);
+    }
+
+    public static FuelSale CreateOperation(int id, int fuelId, int sellerId, int count, decimal totalSum, DateTime saleDate)
+    {
         return new FuelSale
         {
             Id = id,
             FuelId = fuelId,
             SellerId = sellerId,
-            SaleDate = DateTime.UtcNow,
+            SaleDate = saleDate.Kind == DateTimeKind.Utc
+                ? saleDate
+                : saleDate.ToUniversalTime(),
             Count = count,
             TotalSum = totalSum
         };

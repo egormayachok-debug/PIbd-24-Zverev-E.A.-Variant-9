@@ -12,6 +12,7 @@ namespace ProjectGasStation
         {
             InitializeComponent();
             _sellerRepository = sellerRepository;
+            LoadData();
         }
 
         private void FormSellers_Load(object sender, EventArgs e)

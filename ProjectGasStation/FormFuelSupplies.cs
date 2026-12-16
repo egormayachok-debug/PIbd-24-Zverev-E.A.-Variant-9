@@ -16,6 +16,7 @@ namespace ProjectGasStation
             _fuelSupplyRepository = fuelSupplyRepository;
             _fuelRepository = fuelRepository;
             _supplierRepository = supplierRepository;
+            LoadData();
         }
 
         private void FormFuelSupplies_Load(object sender, EventArgs e)

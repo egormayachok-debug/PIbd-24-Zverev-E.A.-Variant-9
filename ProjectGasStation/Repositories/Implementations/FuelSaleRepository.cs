@@ -22,10 +22,16 @@ namespace ProjectGasStation.Repositories.Implementations
             int? fuelId = null,
             int? sellerId = null)
         {
-            _logger.LogInformation("Чтение продаж топлива");
+            _logger.LogInformation(
+                "Чтение продаж топлива. Параметры: dateFrom={DateFrom}, dateTo={DateTo}, fuelId={FuelId}, sellerId={SellerId}",
+                dateFrom, dateTo, fuelId, sellerId);
             try
             {
-                var query = _context.FuelSales.AsNoTracking().AsQueryable();
+                var query = _context.FuelSales
+                    .AsNoTracking()
+                    .Include(x => x.Fuel)
+                    .Include(x => x.Seller)
+                    .AsQueryable();
 
                 if (dateFrom.HasValue)
                     query = query.Where(x => x.SaleDate >= dateFrom.Value);
@@ -48,21 +54,18 @@ namespace ProjectGasStation.Repositories.Implementations
         public void CreateFuelSale(FuelSale fuelSale)
         {
             _logger.LogInformation(
-                "Создание продажи топлива: FuelId={FuelId}, SellerId={SellerId}, Count={Count}, TotalSum={TotalSum}",
-                fuelSale.FuelId, fuelSale.SellerId, fuelSale.Count, fuelSale.TotalSum);
+                "Создание продажи топлива: FuelId={FuelId}, SellerId={SellerId}, Count={Count}, TotalSum={TotalSum}, SaleDate={SaleDate}",
+                fuelSale.FuelId, fuelSale.SellerId, fuelSale.Count, fuelSale.TotalSum, fuelSale.SaleDate);
 
-            using var transaction = _context.Database.BeginTransaction();
             try
             {
                 _context.FuelSales.Add(fuelSale);
                 _context.SaveChanges();
-                transaction.Commit();
                 _logger.LogInformation("Продажа топлива успешно сохранена, Id={Id}", fuelSale.Id);
             }
             catch (Exception ex)
             {
-                transaction.Rollback();
-                _logger.LogError(ex, "Ошибка при создании продажи топлива, транзакция откачена");
+                _logger.LogError(ex, "Ошибка при создании продажи топлива");
                 throw;
             }
         }

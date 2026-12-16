@@ -35,6 +35,12 @@ namespace ProjectGasStation
                 return;
             }
 
+            if (!decimal.TryParse(textBoxPurchasePrice.Text, out decimal purchasePrice) || purchasePrice <= 0)
+            {
+                MessageBox.Show("Введите корректную цену закупки (больше нуля).", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             var selectedSupplier = comboBoxSuppliers.SelectedItem as Supplier;
             var selectedFuel = comboBoxFuels.SelectedItem as Fuel;
 
@@ -44,19 +50,16 @@ namespace ProjectGasStation
                 return;
             }
 
-            int id = new Random().Next(1, 1000);
-            int itemId = new Random().Next(1, 1000);
-
             var item = FuelSupplyItem.CreateElement(
-                itemId,
+                0,
                 selectedFuel.Id,
                 count,
-                selectedFuel.Price
+                purchasePrice
             );
 
             var itemsList = new List<FuelSupplyItem> { item };
 
-            FuelSupply = FuelSupply.CreateOperation(id, selectedSupplier.Id, itemsList);
+            FuelSupply = FuelSupply.CreateOperation(0, selectedSupplier.Id, itemsList);
 
             DialogResult = DialogResult.OK;
             Close();

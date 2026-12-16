@@ -1,12 +1,10 @@
 ﻿using System;
 using System.Windows.Forms;
 
-
 namespace ProjectGasStation
 {
     public partial class FormSellerEdit : Form
     {
-        
         public Seller? Seller { get; private set; }
 
         public FormSellerEdit()
@@ -32,7 +30,7 @@ namespace ProjectGasStation
             }
 
             SellerPost post = (SellerPost)comboBoxSellerPost.SelectedItem;
-            int id = Seller?.Id ?? new Random().Next(1, 1000);
+            int id = Seller?.Id ?? 0;
 
             Seller = Seller.CreateEntity(id, textBoxFirstName.Text.Trim(), textBoxLastName.Text.Trim(), post);
 
