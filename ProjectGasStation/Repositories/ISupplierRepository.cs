@@ -1,4 +1,4 @@
-﻿
+﻿using ProjectGasStation.Entities;
 public interface ISupplierRepository
 {
     IEnumerable<Supplier> ReadSuppliers();

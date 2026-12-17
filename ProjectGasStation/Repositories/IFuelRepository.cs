@@ -1,4 +1,6 @@
-﻿public interface IFuelRepository
+﻿using ProjectGasStation.Entities;
+
+public interface IFuelRepository
 {
     IEnumerable<Fuel> ReadFuels();
     Fuel ReadFuelById(int id);

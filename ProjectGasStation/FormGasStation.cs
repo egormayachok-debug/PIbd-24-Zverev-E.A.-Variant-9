@@ -1,6 +1,5 @@
 using System;
 using System.Windows.Forms;
-using ProjectGasStation.Entities;
 
 namespace ProjectGasStation
 {
@@ -11,16 +10,13 @@ namespace ProjectGasStation
         private readonly ISupplierRepository _supplierRepository;
         private readonly IFuelSaleRepository _fuelSaleRepository;
         private readonly IFuelSupplyRepository _fuelSupplyRepository;
-        private readonly ISaleRepository _saleRepository;
 
-        
         public FormGasStation(
             IFuelRepository fuelRepository,
             ISellerRepository sellerRepository,
             ISupplierRepository supplierRepository,
             IFuelSaleRepository fuelSaleRepository,
-            IFuelSupplyRepository fuelSupplyRepository,
-            ISaleRepository saleRepository)
+            IFuelSupplyRepository fuelSupplyRepository)
         {
             InitializeComponent();
 
@@ -29,31 +25,27 @@ namespace ProjectGasStation
             _supplierRepository = supplierRepository;
             _fuelSaleRepository = fuelSaleRepository;
             _fuelSupplyRepository = fuelSupplyRepository;
-            _saleRepository = saleRepository;
         }
 
         private void FormGasStation_Load(object sender, EventArgs e)
         {
-            
         }
 
         private void ÚÓÔÎË‚ÓToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            
             var form = new FormFuels(_fuelRepository);
             form.ShowDialog(this);
         }
 
         private void ÔÓ‰‡‚ˆ˚ToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            
             var form = new FormSellers(_sellerRepository);
-            form.ShowDialog(this); 
+            form.ShowDialog(this);
         }
 
         private void ÔÓ‰‡ÊË“ÓÔÎË‚‡ToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            var form = new FormSales(_saleRepository, _fuelRepository, _sellerRepository);
+            var form = new FormSales(_fuelSaleRepository, _fuelRepository, _sellerRepository);
             form.ShowDialog(this);
         }
 

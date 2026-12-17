@@ -72,14 +72,14 @@
             dataGridViewSuppliers.Location = new Point(6, 48);
             dataGridViewSuppliers.Name = "dataGridViewSuppliers";
             dataGridViewSuppliers.RowHeadersWidth = 62;
-            dataGridViewSuppliers.Size = new Size(789, 395);
+            dataGridViewSuppliers.Size = new Size(519, 395);
             dataGridViewSuppliers.TabIndex = 4;
             // 
             // FormSuppliers
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(521, 450);
             Controls.Add(buttonDelete);
             Controls.Add(buttonEdit);
             Controls.Add(buttonAdd);

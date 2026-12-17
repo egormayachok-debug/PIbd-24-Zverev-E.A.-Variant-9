@@ -6,7 +6,7 @@ namespace ProjectGasStation
 {
     public partial class FormSaleEdit : Form
     {
-        public Sale? Sale { get; private set; }
+        public FuelSale? FuelSale { get; private set; }
 
         private readonly IFuelRepository _fuelRepository;
         private readonly ISellerRepository _sellerRepository;
@@ -17,7 +17,6 @@ namespace ProjectGasStation
             _fuelRepository = fuelRepository;
             _sellerRepository = sellerRepository;
 
-            
             comboBoxFuels.DataSource = _fuelRepository.ReadFuels();
             comboBoxFuels.DisplayMember = "Name";
             comboBoxFuels.ValueMember = "Id";
@@ -29,9 +28,9 @@ namespace ProjectGasStation
 
         private void buttonSave_Click(object sender, EventArgs e)
         {
-            if (!decimal.TryParse(textBoxLiters.Text, out decimal liters) || liters <= 0)
+            if (!int.TryParse(textBoxLiters.Text, out int count) || count <= 0)
             {
-                MessageBox.Show("Введите корректное количество литров.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Введите корректное целое количество литров.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -44,10 +43,14 @@ namespace ProjectGasStation
                 return;
             }
 
-            decimal totalPrice = liters * selectedFuel.Price;
-            int id = new Random().Next(1, 1000);
+            decimal totalSum = count * selectedFuel.Price;
 
-            Sale = Entities.Sale.CreateEntity(id, selectedFuel.Id, selectedSeller.Id, liters, totalPrice, DateTime.Now);
+            FuelSale = FuelSale.CreateOperation(
+                id: 0,
+                fuelId: selectedFuel.Id,
+                sellerId: selectedSeller.Id,
+                count: count,
+                totalSum: totalSum);
 
             DialogResult = DialogResult.OK;
             Close();
