@@ -34,6 +34,7 @@ namespace ProjectGasStation.Reports
                 var sales = _fuelSaleRepository.ReadFuelSales(dateFrom, dateTo, fuelId);
                 var supplies = _fuelSupplyRepository.ReadFuelSupplies(dateFrom, dateTo);
 
+
                 if (fuelId.HasValue)
                 {
                     supplies = supplies.Where(s => s.FuelSupplyItems.Any(i => i.FuelId == fuelId.Value)).ToList();
@@ -63,7 +64,7 @@ namespace ProjectGasStation.Reports
 
                 var allFuelIds = salesByFuel.Keys
                     .Union(suppliesByFuel.Keys)
-                    .OrderBy(id => fuels.TryGetValue(id, out var f) ? f.Name : $"#{id}")
+                    .OrderBy(id => fuels.TryGetValue(id, out var f) ? f.Name : $"#{id}") 
                     .ToList();
 
                 var tableData = new List<string[]>

@@ -36,7 +36,7 @@ namespace ProjectGasStation.Reports
                     .Where(s => s.FuelSupplyItems.Any(item => fuelIds.Contains(item.FuelId)))
                     .ToList();
 
-                // LINQ: распределение объёмов поставок по видам топлива
+                
                 var chartData = supplies
                     .SelectMany(s => s.FuelSupplyItems.Where(i => fuelIds.Contains(i.FuelId)))
                     .GroupBy(i => i.Fuel?.Name ?? $"Топливо #{i.FuelId}")

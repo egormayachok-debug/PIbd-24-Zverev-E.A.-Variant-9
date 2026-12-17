@@ -33,6 +33,8 @@ namespace ProjectGasStation.Repositories.Implementations
                     .Include(x => x.Seller)
                     .AsQueryable();
 
+
+
                 if (dateFrom.HasValue)
                     query = query.Where(x => x.SaleDate >= dateFrom.Value);
                 if (dateTo.HasValue)

@@ -40,6 +40,7 @@ namespace ProjectGasStation.Reports
 
                 if (selected.Contains("Топливо"))
                 {
+
                     var fuels = _fuelRepository.ReadFuels()
                         .OrderBy(f => f.Name)
                         .Select(f => new[]
