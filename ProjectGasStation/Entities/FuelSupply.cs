@@ -26,11 +26,18 @@ namespace ProjectGasStation.Entities
 
         public static FuelSupply CreateOperation(int id, int supplierId, IEnumerable<FuelSupplyItem> items)
         {
+            return CreateOperation(id, supplierId, items, DateTime.UtcNow);
+        }
+
+        public static FuelSupply CreateOperation(int id, int supplierId, IEnumerable<FuelSupplyItem> items, DateTime dateReceipt)
+        {
             return new FuelSupply
             {
                 Id = id,
                 SupplierId = supplierId,
-                DateReceipt = DateTime.UtcNow,
+                DateReceipt = dateReceipt.Kind == DateTimeKind.Utc
+                    ? dateReceipt
+                    : dateReceipt.ToUniversalTime(),
                 FuelSupplyItems = items?.ToList() ?? new List<FuelSupplyItem>()
             };
         }

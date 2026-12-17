@@ -4,23 +4,19 @@ using ProjectGasStation;
 using ProjectGasStation.Data;
 using ProjectGasStation.Entities;
 using ProjectGasStation.Repositories.Implementations;
+using ProjectGasStation.Reports;
 using Serilog;
 using Unity;
 using Unity.Lifetime;
 using Unity.Microsoft.Logging;
-using ProjectGasStation.Repositories;
-using Microsoft.Extensions.Configuration.Json;
-
-
-
 
 internal static class Program
 {
-    
     [STAThread]
     static void Main()
     {
-        
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+        PdfSharp.Fonts.GlobalFontSettings.FontResolver = new ProjectGasStation.Reports.WindowsFontResolver();
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
 
@@ -39,10 +35,12 @@ internal static class Program
         container.RegisterType<IFuelRepository, FuelRepository>(new TransientLifetimeManager());
         container.RegisterType<ISellerRepository, SellerRepository>(new TransientLifetimeManager());
         container.RegisterType<ISupplierRepository, SupplierRepository>(new TransientLifetimeManager());
-        container.RegisterType<ISaleRepository, SaleRepository>(new TransientLifetimeManager());
         container.RegisterType<IFuelSupplyRepository, FuelSupplyRepository>(new TransientLifetimeManager());
         container.RegisterType<IFuelSaleRepository, FuelSaleRepository>(new TransientLifetimeManager());
 
+        container.RegisterType<DictionaryReport>(new TransientLifetimeManager());
+        container.RegisterType<FuelOperationsReport>(new TransientLifetimeManager());
+        container.RegisterType<FuelSupplyReport>(new TransientLifetimeManager());
 
         return container;
     }
@@ -63,5 +61,4 @@ internal static class Program
 
         return loggerFactory;
     }
-
 }

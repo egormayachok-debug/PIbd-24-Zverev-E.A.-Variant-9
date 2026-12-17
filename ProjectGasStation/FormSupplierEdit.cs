@@ -28,9 +28,8 @@ namespace ProjectGasStation
                 return;
             }
 
-            int id = Supplier?.Id ?? new Random().Next(1, 1000);
+            int id = Supplier?.Id ?? 0;
 
-            
             Supplier = Supplier.CreateEntity(id, textBoxName.Text.Trim(), textBoxAddress.Text.Trim());
 
             DialogResult = DialogResult.OK;
