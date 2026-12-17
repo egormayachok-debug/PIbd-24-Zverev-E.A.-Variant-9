@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.Logging;
-using ProjectGasStation.Entities;
 
 namespace ProjectGasStation.Reports
 {
@@ -22,19 +21,25 @@ namespace ProjectGasStation.Reports
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public Stream CreateReport(AbstractReportBuilder builder, DateTime dateFrom, DateTime dateTo)
+        public Stream CreateReport(AbstractReportBuilder builder, DateTime dateFrom, DateTime dateTo, int? fuelId = null)
         {
             _logger.LogInformation(
-                "Формирование отчёта по операциям с топливом за период с {DateFrom} по {DateTo}",
-                dateFrom, dateTo);
+                "Формирование отчёта по операциям с топливом за период с {DateFrom} по {DateTo}, fuelId={FuelId}",
+                dateFrom, dateTo, fuelId);
 
             try
             {
                 var fuels = _fuelRepository.ReadFuels().ToDictionary(f => f.Id, f => f);
 
-                // LINQ: продажи, сгруппированные по топливу
-                var salesByFuel = _fuelSaleRepository
-                    .ReadFuelSales(dateFrom, dateTo)
+                var sales = _fuelSaleRepository.ReadFuelSales(dateFrom, dateTo, fuelId);
+                var supplies = _fuelSupplyRepository.ReadFuelSupplies(dateFrom, dateTo);
+
+                if (fuelId.HasValue)
+                {
+                    supplies = supplies.Where(s => s.FuelSupplyItems.Any(i => i.FuelId == fuelId.Value)).ToList();
+                }
+
+                var salesByFuel = sales
                     .GroupBy(s => s.FuelId)
                     .Select(g => new
                     {
@@ -44,10 +49,9 @@ namespace ProjectGasStation.Reports
                     })
                     .ToDictionary(x => x.FuelId);
 
-                // LINQ: поставки, сгруппированные по топливу
-                var suppliesByFuel = _fuelSupplyRepository
-                    .ReadFuelSupplies(dateFrom, dateTo)
+                var suppliesByFuel = supplies
                     .SelectMany(s => s.FuelSupplyItems)
+                    .Where(i => !fuelId.HasValue || i.FuelId == fuelId.Value)
                     .GroupBy(i => i.FuelId)
                     .Select(g => new
                     {
@@ -57,7 +61,6 @@ namespace ProjectGasStation.Reports
                     })
                     .ToDictionary(x => x.FuelId);
 
-                
                 var allFuelIds = salesByFuel.Keys
                     .Union(suppliesByFuel.Keys)
                     .OrderBy(id => fuels.TryGetValue(id, out var f) ? f.Name : $"#{id}")
@@ -69,18 +72,17 @@ namespace ProjectGasStation.Reports
                 };
 
                 int rowNumber = 1;
-                foreach (var fuelId in allFuelIds)
+                foreach (var id in allFuelIds)
                 {
-                    var fuelName = fuels.TryGetValue(fuelId, out var fuel) ? fuel.Name : $"Топливо #{fuelId}";
+                    var fuelName = fuels.TryGetValue(id, out var fuel) ? fuel.Name : $"Топливо #{id}";
 
-                    salesByFuel.TryGetValue(fuelId, out var sale);
-                    suppliesByFuel.TryGetValue(fuelId, out var supply);
+                    salesByFuel.TryGetValue(id, out var sale);
+                    suppliesByFuel.TryGetValue(id, out var supply);
 
                     int soldCount = sale?.Count ?? 0;
                     decimal soldSum = sale?.Sum ?? 0;
                     int suppliedCount = supply?.Count ?? 0;
                     decimal suppliedSum = supply?.Sum ?? 0;
-                    decimal profit = soldSum - suppliedSum;
 
                     tableData.Add(new[]
                     {
@@ -90,11 +92,10 @@ namespace ProjectGasStation.Reports
                         soldSum.ToString("F2"),
                         suppliedCount.ToString(),
                         suppliedSum.ToString("F2"),
-                        profit.ToString("F2")
+                        (soldSum - suppliedSum).ToString("F2")
                     });
                 }
 
-                
                 var totalRow = new[]
                 {
                     string.Empty,
@@ -109,12 +110,15 @@ namespace ProjectGasStation.Reports
                 };
                 tableData.Add(totalRow);
 
+                string fuelLabel = fuelId.HasValue && fuels.TryGetValue(fuelId.Value, out var selectedFuel)
+                    ? selectedFuel.Name
+                    : "все виды топлива";
+
                 builder
                     .AddHeader("Отчёт по операциям с топливом")
                     .AddParagraph($"Период: с {dateFrom.ToLocalTime():dd.MM.yyyy} по {dateTo.ToLocalTime():dd.MM.yyyy}")
-                    .AddParagraph($"Видов топлива в отчёте: {allFuelIds.Count}");
+                    .AddParagraph($"Вид топлива: {fuelLabel}");
 
-                
                 if (builder is ExcelReportBuilder excelBuilder)
                 {
                     excelBuilder.AddTable(

@@ -11,13 +11,40 @@ namespace ProjectGasStation.Reports
         private readonly WordprocessingDocument _doc;
         private readonly Body _body;
 
+        private const int PageWidthDxa = 11906;
+        private const int MarginLeftDxa = 1134;
+        private const int MarginRightDxa = 1134;
+
         public WordReportBuilder()
         {
             _stream = new MemoryStream();
             _doc = WordprocessingDocument.Create(_stream, WordprocessingDocumentType.Document);
             var mainPart = _doc.AddMainDocumentPart();
             mainPart.Document = new Document();
-            _body = mainPart.Document.AppendChild(new Body());
+
+            var body = mainPart.Document.AppendChild(new Body());
+            _body = body;
+
+            var sectionProperties = new SectionProperties(
+                new PageSize
+                {
+                    Width = (uint)PageWidthDxa,
+                    Height = 16838U,
+                    Orient = PageOrientationValues.Portrait
+                },
+                new PageMargin
+                {
+                    Top = 1134,
+                    Bottom = 1134,
+                    Left = (uint)MarginLeftDxa,
+                    Right = (uint)MarginRightDxa,
+                    Header = 708U,
+                    Footer = 708U,
+                    Gutter = 0U
+                }
+            );
+
+            _body.AppendChild(sectionProperties);
         }
 
         public override AbstractReportBuilder AddHeader(string header)
@@ -57,18 +84,28 @@ namespace ProjectGasStation.Reports
             if (data.Any(row => row == null || row.Length != columnsWidths.Length))
                 throw new ArgumentException("Количество столбцов в строках таблицы не совпадает с количеством заданных ширин.", nameof(data));
 
-            
+            var availableWidthDxa = PageWidthDxa - MarginLeftDxa - MarginRightDxa;
+
+            var scaledWidths = ScaleWidthsToTotal(columnsWidths, availableWidthDxa);
+
             var headerRow = data.First();
             var bodyRows = data.Skip(1).ToList();
 
             var table = new Table();
+
             var tblPr = new TableProperties(
                 new TableWidth
                 {
-                    Width = (columnsWidths.Sum() * 20).ToString(),
+                    Width = availableWidthDxa.ToString(),
                     Type = TableWidthUnitValues.Dxa
                 },
                 new TableLayout { Type = TableLayoutValues.Fixed },
+                new TableCellMarginDefault(
+                    new TopMargin { Width = "60", Type = TableWidthUnitValues.Dxa },
+                    new BottomMargin { Width = "60", Type = TableWidthUnitValues.Dxa },
+                    new LeftMargin { Width = "100", Type = TableWidthUnitValues.Dxa },
+                    new RightMargin { Width = "100", Type = TableWidthUnitValues.Dxa }
+                ),
                 new TableBorders(
                     new TopBorder { Val = new EnumValue<BorderValues>(BorderValues.Single), Size = 6 },
                     new BottomBorder { Val = new EnumValue<BorderValues>(BorderValues.Single), Size = 6 },
@@ -80,7 +117,13 @@ namespace ProjectGasStation.Reports
             );
             table.AppendChild(tblPr);
 
-            
+            var grid = new TableGrid();
+            foreach (var width in scaledWidths)
+            {
+                grid.Append(new GridColumn { Width = width.ToString() });
+            }
+            table.AppendChild(grid);
+
             var allRows = new[] { headerRow }
                 .Concat(bodyRows)
                 .ToList();
@@ -90,7 +133,6 @@ namespace ProjectGasStation.Reports
                 bool isHeader = r == 0;
                 var tr = new TableRow();
 
-                
                 var cells = allRows[r]
                     .Select((cellText, c) => new { cellText, c })
                     .ToList();
@@ -98,15 +140,18 @@ namespace ProjectGasStation.Reports
                 foreach (var cellInfo in cells)
                 {
                     var tc = new TableCell();
-                    tc.Append(new TableCellProperties(
+
+                    var tcPr = new TableCellProperties(
                         new TableCellWidth
                         {
                             Type = TableWidthUnitValues.Dxa,
-                            Width = (columnsWidths[cellInfo.c] * 20).ToString()
-                        }
-                    ));
+                            Width = scaledWidths[cellInfo.c].ToString()
+                        },
+                        new TableCellVerticalAlignment { Val = TableVerticalAlignmentValues.Center }
+                    );
+                    tc.Append(tcPr);
 
-                    var p = new Paragraph();
+                    var paragraph = new Paragraph();
                     var run = new Run();
                     var rPr = new RunProperties();
                     rPr.Append(new FontSize { Val = "22" });
@@ -116,8 +161,9 @@ namespace ProjectGasStation.Reports
                     }
                     run.Append(rPr);
                     run.Append(new Text(cellInfo.cellText ?? string.Empty));
-                    p.Append(run);
-                    tc.Append(p);
+                    paragraph.Append(run);
+
+                    tc.Append(paragraph);
                     tr.Append(tc);
                 }
 
@@ -125,7 +171,35 @@ namespace ProjectGasStation.Reports
             }
 
             _body.Append(table);
+            _body.Append(new Paragraph());
             return this;
+        }
+
+        private static int[] ScaleWidthsToTotal(int[] columnsWidths, int totalWidthDxa)
+        {
+            var sum = columnsWidths.Sum();
+            if (sum <= 0)
+            {
+                return Enumerable.Repeat(totalWidthDxa / columnsWidths.Length, columnsWidths.Length).ToArray();
+            }
+
+            var scaled = new int[columnsWidths.Length];
+            int accumulated = 0;
+
+            for (int i = 0; i < columnsWidths.Length; i++)
+            {
+                if (i == columnsWidths.Length - 1)
+                {
+                    scaled[i] = totalWidthDxa - accumulated;
+                }
+                else
+                {
+                    scaled[i] = (int)Math.Round((double)columnsWidths[i] / sum * totalWidthDxa);
+                    accumulated += scaled[i];
+                }
+            }
+
+            return scaled;
         }
 
         public override Stream GetStream()

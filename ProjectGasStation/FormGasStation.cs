@@ -73,7 +73,7 @@ namespace ProjectGasStation
 
         private void îïåðàöèèExcelToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            var form = new FormFuelSaleReport(_fuelOperationsReport);
+            var form = new FormFuelSaleReport(_fuelOperationsReport, _fuelRepository);
             form.ShowDialog(this);
         }
 

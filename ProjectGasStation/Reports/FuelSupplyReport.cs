@@ -20,7 +20,7 @@ namespace ProjectGasStation.Reports
         {
             var fuelIds = selectedFuelIds ?? new List<int>();
             _logger.LogInformation(
-                "Формирование отчёта по поставкам топлива на дату {Date}. Выбрано видов топлива: {FuelCount}",
+                "Формирование отчёта-диаграммы по поставкам топлива на дату {Date}. Выбрано видов топлива: {FuelCount}",
                 date, fuelIds.Count);
 
             if (fuelIds.Count == 0)
@@ -28,7 +28,6 @@ namespace ProjectGasStation.Reports
 
             try
             {
-                // Границы дня в UTC
                 var dayStart = date.Date.ToUniversalTime();
                 var dayEnd = date.Date.AddDays(1).AddTicks(-1).ToUniversalTime();
 
@@ -37,68 +36,40 @@ namespace ProjectGasStation.Reports
                     .Where(s => s.FuelSupplyItems.Any(item => fuelIds.Contains(item.FuelId)))
                     .ToList();
 
-                builder
-                    .AddHeader("Отчёт по поставкам топлива")
-                    .AddParagraph($"Дата: {date:dd.MM.yyyy}");
-
-                int totalLiters = 0;
-                decimal totalAmount = 0;
-
-                foreach (var supply in supplies)
-                {
-                    string supplierName = supply.Supplier?.Name ?? $"Поставщик #{supply.SupplierId}";
-                    string supplierAddress = string.IsNullOrWhiteSpace(supply.Supplier?.Address)
-                        ? string.Empty
-                        : $", {supply.Supplier.Address}";
-
-                    builder.AddParagraph(
-                        $"Поставка №{supply.Id} от {supply.DateReceipt.ToLocalTime():dd.MM.yyyy HH:mm} — {supplierName}{supplierAddress}");
-
-                    var itemsData = new List<string[]>
-                    {
-                        new[] { "№", "Вид топлива", "Объем (л)", "Цена закупки (руб./л)", "Стоимость (руб.)" }
-                    };
-
-                    int itemIndex = 1;
-                    decimal supplyAmount = 0;
-
-                    foreach (var item in supply.FuelSupplyItems.Where(i => fuelIds.Contains(i.FuelId)))
-                    {
-                        decimal itemCost = item.Count * item.PurchasePrice;
-                        itemsData.Add(new[]
-                        {
-                            itemIndex++.ToString(),
-                            item.Fuel?.Name ?? $"Топливо #{item.FuelId}",
-                            item.Count.ToString(),
-                            item.PurchasePrice.ToString("F2"),
-                            itemCost.ToString("F2")
-                        });
-
-                        supplyAmount += itemCost;
-                        totalLiters += item.Count;
-                    }
-
-                    totalAmount += supplyAmount;
-
-                    builder
-                        .AddTable(new[] { 35, 160, 80, 120, 110 }, itemsData)
-                        .AddParagraph($"Итого по поставке №{supply.Id}: {supplyAmount:F2} руб.");
-                }
-
-                // LINQ: распределение по видам топлива
+                // LINQ: распределение объёмов поставок по видам топлива
                 var chartData = supplies
                     .SelectMany(s => s.FuelSupplyItems.Where(i => fuelIds.Contains(i.FuelId)))
                     .GroupBy(i => i.Fuel?.Name ?? $"Топливо #{i.FuelId}")
                     .ToDictionary(g => g.Key, g => (double)g.Sum(x => x.Count));
 
-                return builder
-                    .AddParagraph($"Общий итог за дату: поставлено {totalLiters} л на сумму {totalAmount:F2} руб.")
-                    .AddPieChart("Распределение поставок по видам топлива (л)", chartData)
-                    .GetStream();
+                var totalLiters = chartData.Values.Sum();
+                var totalAmount = supplies
+                    .SelectMany(s => s.FuelSupplyItems.Where(i => fuelIds.Contains(i.FuelId)))
+                    .Sum(i => i.Count * i.PurchasePrice);
+
+                builder
+                    .AddHeader("Отчёт по поставкам топлива")
+                    .AddParagraph($"Дата: {date:dd.MM.yyyy}")
+                    .AddParagraph($"Поставок за дату: {supplies.Count}, объём: {totalLiters:F0} л, сумма: {totalAmount:F2} руб.");
+
+                if (chartData.Count == 0)
+                {
+                    builder.AddParagraph("За выбранную дату поставок по выбранным видам топлива нет.");
+                }
+                else
+                {
+                    builder.AddPieChart("Распределение поставок по видам топлива (л)", chartData);
+                }
+
+                _logger.LogInformation(
+                    "Отчёт-диаграмма по поставкам успешно сформирован. Видов топлива на диаграмме: {Count}",
+                    chartData.Count);
+
+                return builder.GetStream();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Ошибка формирования отчёта по поставкам топлива на дату {Date}", date);
+                _logger.LogError(ex, "Ошибка формирования отчёта-диаграммы по поставкам на дату {Date}", date);
                 throw;
             }
         }

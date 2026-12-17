@@ -19,6 +19,8 @@
             dtpDateFrom = new DateTimePicker();
             lblDateTo = new Label();
             dtpDateTo = new DateTimePicker();
+            lblFuel = new Label();
+            cmbFuel = new ComboBox();
             btnGenerate = new Button();
             SuspendLayout();
 
@@ -44,7 +46,18 @@
             dtpDateTo.Name = "dtpDateTo";
             dtpDateTo.Size = new Size(220, 27);
 
-            btnGenerate.Location = new Point(150, 120);
+            lblFuel.AutoSize = true;
+            lblFuel.Location = new Point(24, 112);
+            lblFuel.Name = "lblFuel";
+            lblFuel.Size = new Size(106, 20);
+            lblFuel.Text = "Вид топлива:";
+
+            cmbFuel.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbFuel.Location = new Point(150, 108);
+            cmbFuel.Name = "cmbFuel";
+            cmbFuel.Size = new Size(220, 28);
+
+            btnGenerate.Location = new Point(150, 160);
             btnGenerate.Name = "btnGenerate";
             btnGenerate.Size = new Size(220, 38);
             btnGenerate.Text = "Сформировать (Excel)";
@@ -53,8 +66,10 @@
 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(404, 180);
+            ClientSize = new Size(404, 220);
             Controls.Add(btnGenerate);
+            Controls.Add(cmbFuel);
+            Controls.Add(lblFuel);
             Controls.Add(dtpDateTo);
             Controls.Add(lblDateTo);
             Controls.Add(dtpDateFrom);
@@ -72,6 +87,8 @@
         private DateTimePicker dtpDateFrom;
         private Label lblDateTo;
         private DateTimePicker dtpDateTo;
+        private Label lblFuel;
+        private ComboBox cmbFuel;
         private Button btnGenerate;
     }
 }
